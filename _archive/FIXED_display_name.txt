@@ -1,0 +1,71 @@
+================================================================
+           SUA LOI user_name_normalized - 2026-10-28
+================================================================
+
+VAN DE:
+-------
+Ban dau ban sua:
+  user_name_normalized = interaction.user.display_name.lower().replace(" ", "-")
+
+LOI xay ra:
+  1. Crash neu display_name = None
+  2. Ten kenh khong hop le neu co ky tu dac biet (@#$%)
+  3. Discord tu choi neu co emoji/tieng Viet
+  4. Ten kenh rong neu chi toan khoang trang/dau gach
+
+GIAI PHAP:
+----------
+DA SUA 2 CHO:
+  1. Lenh /get_channel (Line ~594)
+  2. Ham get_user_tune_channel() (Line ~675)
+
+LOGIC MOI:
+----------
+raw_name = interaction.user.display_name or interaction.user.name or "user"
+user_name_normalized = "".join(
+    c if (c.isalnum() and c.isascii()) or c in " -_" else ""
+    for c in raw_name
+).lower().replace(" ", "-").strip("-")
+
+if not user_name_normalized:
+    user_name_normalized = f"user-{interaction.user.id}"
+
+CHI GIU LAI:
+  - Chu cai ASCII (a-z, A-Z)
+  - So (0-9)
+  - Khoang trang, gach ngang (-), gach duoi (_)
+
+LOAi BO:
+  - Ky tu dac biet (@#$%!&*)
+  - Emoji
+  - Ky tu non-ASCII (tieng Viet, Trung, Nhat...)
+
+TEST CASES:
+-----------
+"User Name"        -> "user-name"
+"User@Name!"       -> "username"
+"用户名" (Trung)   -> "user-123456"
+""                 -> "user"
+"---"              -> "user-123456"
+"John Doe 123"     -> "john-doe-123"
+
+XAC NHAN:
+---------
+[1] Dung c.isascii(): OK (2 cho)
+[2] Fallback user-{id}: OK
+[3] Dung display_name or name: OK (2 cho)
+[4] Strip dash dau/cuoi: OK (2 cho)
+
+PASS: Tat ca kiem tra thanh cong!
+
+================================================================
+                       SAN SANG TEST
+================================================================
+
+Discord:
+  /get_channel  -> Tao kenh voi ten tu display_name
+  /tune         -> Tu dong tim/tao kenh voi ten tu display_name
+
+================================================================
+Status: FIXED
+================================================================

@@ -1,0 +1,75 @@
+================================================================
+            DA SUA 2 LOI CUOI CUNG - 2026-10-28
+================================================================
+
+FIX 1: THEM SLEEP(5) SAU CHON SESSION
+--------------------------------------
+Vi tri: Line 504-507
+
+Sau khi chon Session (hoac bo qua neu file 1 session):
+  -> Them: await asyncio.sleep(5)
+  -> Ly do: App can thoi gian load du lieu log
+
+Workflow moi:
+  Buoc 3: Chon Session
+  Buoc 3.5: CHO 5S DE APP LOAD DU LIEU (MOI)
+  Buoc 4: Click StepRespTool
+
+
+FIX 2: SUA PHAN QUYEN CHUP ANH (CUC KY QUAN TRONG)
+---------------------------------------------------
+Vi tri: Line 118-125 (ham take_screenshot)
+
+TRUOC:
+  Non-owner khong tim thay cua so -> Fallback FULL SCREEN
+  => NGUY HIEM: Lo toan bo man hinh!
+
+SAU:
+  Non-owner khong tim thay cua so -> TRA VE ANH TRANG
+  => BAO MAT: KHONG BAO GIO chup full screen!
+
+Logic:
+  Owner:     user_id == OWNER_ID  -> Chup full screen
+  Non-owner: user_id != OWNER_ID  -> Chi chup cua so PIDtoolbox
+                                     Neu loi -> Anh trang (800x600)
+
+================================================================
+                        XAC NHAN
+================================================================
+
+Check 1: Sleep(5) da them
+  $ grep "await asyncio.sleep(5)" bot.py
+  -> Line 506: await asyncio.sleep(5)
+
+Check 2: Xoa fallback full screen
+  $ grep -c "sct.monitors\[1\]" bot.py
+  -> Chi con 1 cho (Line 93 - Owner only)
+
+Check 3: Non-owner tra ve anh trang khi loi
+  $ grep -A 3 "KHONG DUOC FALLBACK" bot.py
+  -> img = Image.new('RGB', (800, 600), color='white')
+  -> return img_bytes.getvalue()
+
+================================================================
+                      SAN SANG TEST
+================================================================
+
+Discord:
+  /tune <file.bbl>
+
+Test cases:
+  1. Owner chay /tune:
+     - Sleep 5s sau chon Session
+     - Chup full man hinh
+
+  2. Non-owner chay /tune (co PIDtoolbox):
+     - Sleep 5s sau chon Session
+     - Chi chup cua so app
+
+  3. Non-owner chay /tune (KHONG co PIDtoolbox):
+     - Sleep 5s sau chon Session
+     - Tra ve anh trang (KHONG chup full screen)
+
+================================================================
+Status: READY FOR PRODUCTION
+================================================================

@@ -1,0 +1,131 @@
+
+JavaEnvironment = 
+
+  JavaEnvironment with properties:
+
+          Version: "Java 1.8.0_202-b08 with Oracle Corporation Java HotSpot(TM) 64-Bit Server VM mixed mode"
+             Home: "C:\Program Files\MATLAB\MATLAB Runtime\R2024b\sys\java\jre\win64\jre"
+          Library: "C:\Program Files\MATLAB\MATLAB Runtime\R2024b\sys\java\jre\win64\jre\bin\server\jvm.dll"
+           Status: loaded
+    Configuration: "factory"
+
+
+deploy_version =
+
+     1
+
+
+PtbSoftware =
+
+    'Pro'
+
+
+PtbVersion =
+
+    'v0.93'
+
+
+CompType =
+
+    'PCWIN64'
+
+
+Matlab_Version =
+
+    '24.2.0.2923080 (R2024b) Update 6'
+
+
+currentDate = 
+
+  datetime
+
+   2026-11-26
+
+
+res =
+
+   Inf   Inf    96    96
+
+Warning: 'popupmenu' control requires a non-empty Character vector
+Control will not be rendered until all of its parameter values are valid
+> In PTplotLogViewer (line 11)
+In waitforallfiguresclosed (line 20)
+
+Fmodes =
+
+  1x1 cell array
+
+    {'ANGLE_MODE'}
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+Warning: Integer operands are required for colon operator when used as index.
+> In PTtuningParams (line 97)
+In waitforallfiguresclosed (line 20)
+
+
+JavaEnvironment = 
+
+  JavaEnvironment with properties:
+
+          Version: "Java 1.8.0_202-b08 with Oracle Corporation Java HotSpot(TM) 64-Bit Server VM mixed mode"
+             Home: "C:\Program Files\MATLAB\MATLAB Runtime\R2024b\sys\java\jre\win64\jre"
+          Library: "C:\Program Files\MATLAB\MATLAB Runtime\R2024b\sys\java\jre\win64\jre\bin\server\jvm.dll"
+           Status: loaded
+    Configuration: "factory"
+
+
+deploy_version =
+
+     1
+
+
+PtbSoftware =
+
+    'Pro'
+
+
+PtbVersion =
+
+    'v0.93'
+
+
+CompType =
+
+    'PCWIN64'
+
+
+Matlab_Version =
+
+    '24.2.0.2923080 (R2024b) Update 6'
+
+
+currentDate = 
+
+  datetime
+
+   2026-11-26
+
+
+res =
+
+   Inf   Inf    96    96
+
