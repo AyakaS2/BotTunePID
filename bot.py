@@ -14,7 +14,6 @@ from ai_analyzer import analyze_step_response_image, ask_ai_for_coordinates
 from config import (
     ASSETS_DIR,
     CATEGORY_TUNE_CHANNELS,
-    CHANNEL_CONFIG,
     CHANNEL_START_TUNING,
     CONFIG_FILE,
     DISCORD_TOKEN,
@@ -488,55 +487,41 @@ async def end_command(interaction: discord.Interaction):
         await interaction.followup.send(f"❌ Lỗi: {e}", ephemeral=True)
 
 
-@bot.tree.command(name="set_url", description="[Owner] Set OpenAI Base URL")
-@app_commands.describe(url="Base URL của OpenAI API")
-async def set_url_command(interaction: discord.Interaction, url: str):
-    """Set OpenAI Base URL - Chỉ Owner, chỉ ở kênh config."""
+async def _update_ai_config_command(
+    interaction: discord.Interaction, config_key: str, value: str, display_value: str
+) -> None:
+    """Helper dùng chung cho /setbaseurl, /setapikey, /setmodel (chỉ Owner)."""
     if interaction.user.id != OWNER_ID:
-        await interaction.response.send_message("❌ Chỉ Owner!", ephemeral=True)
-        return
-    if interaction.channel_id != CHANNEL_CONFIG:
-        await interaction.response.send_message("❌ Chỉ dùng trong kênh config!", ephemeral=True)
+        await interaction.response.send_message("❌ Chỉ Owner mới dùng được lệnh này!", ephemeral=True)
         return
 
     config = load_ai_config()
-    config["OPENAI_BASE_URL"] = url
+    config[config_key] = value.strip()
     save_ai_config(config)
-    await interaction.response.send_message(f"✅ Đã set Base URL: `{url}`", ephemeral=True)
+    await interaction.response.send_message(f"✅ Đã cập nhật `{config_key}`: `{display_value}`", ephemeral=True)
 
 
-@bot.tree.command(name="set_key", description="[Owner] Set OpenAI API Key")
-@app_commands.describe(key="API Key")
-async def set_key_command(interaction: discord.Interaction, key: str):
-    """Set OpenAI API Key - Chỉ Owner, chỉ ở kênh config."""
-    if interaction.user.id != OWNER_ID:
-        await interaction.response.send_message("❌ Chỉ Owner!", ephemeral=True)
-        return
-    if interaction.channel_id != CHANNEL_CONFIG:
-        await interaction.response.send_message("❌ Chỉ dùng trong kênh config!", ephemeral=True)
-        return
-
-    config = load_ai_config()
-    config["OPENAI_API_KEY"] = key
-    save_ai_config(config)
-    await interaction.response.send_message(f"✅ Đã set API Key: `{key[:8]}...`", ephemeral=True)
+@bot.tree.command(name="setbaseurl", description="[Owner] Đổi OpenAI Base URL")
+@app_commands.describe(url="Base URL của API (vd: https://api.openai.com/v1)")
+async def setbaseurl_command(interaction: discord.Interaction, url: str):
+    """Đổi Base URL AI (chỉ Owner)."""
+    await _update_ai_config_command(interaction, "OPENAI_BASE_URL", url, url.strip())
 
 
-@bot.tree.command(name="set_model", description="[Owner] Set OpenAI Model")
-@app_commands.describe(model="Tên model (vd: gpt-4o)")
-async def set_model_command(interaction: discord.Interaction, model: str):
-    """Set OpenAI Model - Chỉ Owner, chỉ ở kênh config."""
-    if interaction.user.id != OWNER_ID:
-        await interaction.response.send_message("❌ Chỉ Owner!", ephemeral=True)
-        return
-    if interaction.channel_id != CHANNEL_CONFIG:
-        await interaction.response.send_message("❌ Chỉ dùng trong kênh config!", ephemeral=True)
-        return
+@bot.tree.command(name="setapikey", description="[Owner] Đổi OpenAI API Key")
+@app_commands.describe(key="API Key mới")
+async def setapikey_command(interaction: discord.Interaction, key: str):
+    """Đổi API Key AI (chỉ Owner)."""
+    cleaned = key.strip()
+    masked = f"{cleaned[:8]}..." if len(cleaned) > 8 else "***"
+    await _update_ai_config_command(interaction, "OPENAI_API_KEY", cleaned, masked)
 
-    config = load_ai_config()
-    config["OPENAI_MODEL"] = model
-    save_ai_config(config)
-    await interaction.response.send_message(f"✅ Đã set Model: `{model}`", ephemeral=True)
+
+@bot.tree.command(name="setmodel", description="[Owner] Đổi tên Model AI")
+@app_commands.describe(model="Tên model (vd: gpt-4o, gemini-3.8-flash)")
+async def setmodel_command(interaction: discord.Interaction, model: str):
+    """Đổi Model AI (chỉ Owner)."""
+    await _update_ai_config_command(interaction, "OPENAI_MODEL", model, model.strip())
 
 
 # ==================== BOT EVENTS ====================

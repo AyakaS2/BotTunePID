@@ -72,3 +72,7 @@ screenshots/
 # Runtime profiles & local AI config
 profiles/
 config.json
+
+# Template images (chụp riêng theo màn hình từng máy)
+assets/*.png
+assets/*.jpg
