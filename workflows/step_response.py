@@ -4,13 +4,13 @@ import subprocess
 import time
 from pathlib import Path
 
+import cv2
 import mss
 import numpy as np
 import psutil
 import pyautogui
 import pygetwindow as gw
 import pyperclip
-from PIL import Image, ImageChops
 
 from config import PIDTOOLBOX_PATH
 from vision import (
@@ -414,8 +414,8 @@ async def run_step_response_workflow(
         step_chart_region = get_step_chart_region(step_win)
 
         def wait_step_chart_or_ff_warning() -> str:
-            end_time = time.time() + 12.0
-            last_img = None
+            end_time = time.time() + 45.0
+            last_gray = None
             stable_since = None
             with mss.MSS() as sct:
                 monitor = step_chart_region if step_chart_region else sct.monitors[1]
@@ -424,23 +424,32 @@ async def run_step_response_workflow(
                         return "ff_warning"
 
                     shot = sct.grab(monitor)
-                    current = Image.frombytes("RGB", shot.size, shot.rgb)
-                    if last_img is not None:
-                        diff = ImageChops.difference(current, last_img)
-                        if diff.getbbox() is None:
+                    bgra = np.asarray(shot)
+                    current_gray = cv2.cvtColor(bgra, cv2.COLOR_BGRA2GRAY)
+
+                    # Bắt buộc biểu đồ phải thực sự đã vẽ lên (không còn nền xám trống std <= 8.0)
+                    has_chart = float(np.std(current_gray)) > 8.0
+                    if not has_chart:
+                        last_gray = current_gray
+                        stable_since = None
+                        time.sleep(0.25)
+                        continue
+
+                    if last_gray is not None and last_gray.shape == current_gray.shape:
+                        if np.array_equal(current_gray, last_gray):
                             if stable_since is None:
                                 stable_since = time.time()
-                            elif time.time() - stable_since >= 0.8:
+                            elif time.time() - stable_since >= 1.0:
                                 return "ready"
                         else:
                             stable_since = None
-                    last_img = current
-                    time.sleep(0.2)
+                    last_gray = current_gray
+                    time.sleep(0.25)
             return "timeout"
 
         step_status = await asyncio.to_thread(wait_step_chart_or_ff_warning)
 
-        if step_status == "ff_warning":
+        if step_status == "ff_warning" or await asyncio.to_thread(find_feedforward_warning_window):
             print("[WORKFLOW] Detected Feedforward Warning (FF > 0)")
             await asyncio.to_thread(dismiss_feedforward_warning, 3.0)
             await interaction.edit_original_response(content="⚠️ Phát hiện FF > 0!")
@@ -448,7 +457,7 @@ async def run_step_response_workflow(
             return False
 
         if step_status == "timeout":
-            print("[CHART] Warning: chart may still be rendering, proceeding anyway")
+            print("[CHART] Warning: Timeout 45s chờ biểu đồ, thử chụp trạng thái hiện tại")
         else:
             print("[CHART] Chart rendering complete")
 
